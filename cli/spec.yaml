@@ -1,0 +1,666 @@
+name: familysearch
+description: "FamilySearch Family Tree \u2014 session-authenticated web platform API"
+version: 0.1.0
+base_url: https://www.familysearch.org
+spec_source: sniffed
+http_transport: standard
+auth:
+  type: bearer_token
+  header: Authorization
+  env_vars:
+  - FAMILYSEARCH_TOKEN
+config:
+  format: toml
+  path: ~/.config/familysearch-pp-cli/config.toml
+resources:
+  users:
+    description: Authenticated account identity
+    endpoints:
+      current:
+        method: GET
+        path: /platform/users/current
+        description: Read the authenticated user, including the personId that anchors their tree
+        params: []
+        body: []
+        response:
+          type: array
+          item: CurrentUser
+        response_path: users
+        pagination: null
+  session:
+    description: Session and tree-session state
+    endpoints:
+      current:
+        method: GET
+        path: /service/ident/session/sessions/CURRENT
+        description: 'Read the current session: session id, developer key, and assurance level'
+        params: []
+        body: []
+        response:
+          type: object
+          item: IdentSession
+        pagination: null
+      tree:
+        method: GET
+        path: /service/tree/tree-data/user/CURRENT/tree/session
+        description: Read the current tree session for the signed-in user
+        params:
+        - name: treeId
+          type: string
+          required: false
+          positional: false
+          default: null
+          description: Tree identifier, e.g. PRIVATE
+          fields: []
+        body: []
+        response:
+          type: object
+          item: TreeSession
+        pagination: null
+  pedigree:
+    description: "Ancestral pedigree traversal \u2014 the basis for full-tree export"
+    endpoints:
+      get:
+        method: GET
+        path: /service/tree/tree-data/r9/portrait-pedigree/{coupleId}
+        description: Read one pedigree slice anchored at a couple. Returns generation-indexed ancestors plus children; each node carries parent1ParentIds/parent2ParentIds pointing at the next generation
+          up, which is what makes a deep recursive walk possible.
+        params:
+        - name: coupleId
+          type: string
+          required: true
+          positional: true
+          default: null
+          description: Couple anchor in {personId}_{spouseId} form, e.g. ABCD-123_ABCD-456
+          fields: []
+        - name: numGenerations
+          type: int
+          required: false
+          positional: false
+          default: null
+          description: Ancestor generations to return per call. The web UI uses 3; higher values reduce the number of walk requests if the API accepts them.
+          fields: []
+        - name: childCoupleId
+          type: string
+          required: false
+          positional: false
+          default: null
+          description: Couple ID of the child the anchor was reached through; disambiguates multiple families
+          fields: []
+        - name: treeId
+          type: string
+          required: false
+          positional: false
+          default: null
+          description: Tree identifier. PRIVATE selects the signed-in user's private tree.
+          fields: []
+        - name: includePhotos
+          type: boolean
+          required: false
+          positional: false
+          default: null
+          description: Include portrait URLs for each person
+          fields: []
+        - name: includeFullHasSiblings
+          type: boolean
+          required: false
+          positional: false
+          default: null
+          description: Populate hasSiblings on every person
+          fields: []
+        - name: includeRecordHints
+          type: boolean
+          required: false
+          positional: false
+          default: null
+          description: Include FamilySearch record hints inline
+          fields: []
+        - name: includeSpouseAncestry
+          type: boolean
+          required: false
+          positional: false
+          default: null
+          description: Include the spouse's ancestral line as well as the anchor's
+          fields: []
+        - name: includeTempleRollupStatus
+          type: boolean
+          required: false
+          positional: false
+          default: null
+          description: Include temple ordinance rollup status
+          fields: []
+        - name: goldenHintsEx
+          type: boolean
+          required: false
+          positional: false
+          default: null
+          description: Include high-confidence ('golden') record hints
+          fields: []
+        body: []
+        response:
+          type: object
+          item: Pedigree
+        pagination: null
+  person:
+    description: Individual person records in the shared tree
+    endpoints:
+      details:
+        method: GET
+        path: /service/tree/tree-data/v8/person/{personId}/details
+        description: 'Read a full person record: vitals, parents, spouses, conclusions, and evidence counts'
+        params:
+        - name: personId
+          type: string
+          required: true
+          positional: true
+          default: null
+          description: FamilySearch person ID, e.g. ABCD-456
+          fields: []
+        body: []
+        response:
+          type: object
+          item: PersonDetails
+        pagination: null
+      quality:
+        method: GET
+        path: /service/tree/tree-data/quality/person/{personId}/scores
+        description: Read data-quality scores (completeness, consistency, verifiability) for a person
+        params:
+        - name: personId
+          type: string
+          required: true
+          positional: true
+          default: null
+          description: FamilySearch person ID
+          fields: []
+        body: []
+        response:
+          type: object
+          item: Score
+        pagination: null
+      watch:
+        method: GET
+        path: /service/tree/tree-data/watch/{personId}/status
+        description: Read whether the signed-in user is watching/following a person
+        params:
+        - name: personId
+          type: string
+          required: true
+          positional: true
+          default: null
+          description: FamilySearch person ID
+          fields: []
+        body: []
+        response:
+          type: object
+          item: Status
+        pagination: null
+types:
+  Person:
+    fields:
+    - name: collaborateCount
+      type: integer
+    - name: deleted
+      type: bool
+    - name: descendant
+      type: bool
+    - name: discussionCount
+      type: integer
+    - name: dismissedSuggestions
+      type: object
+    - name: gender
+      type: string
+    - name: hasMultipleFamiliesAsChild
+      type: bool
+    - name: hasMultipleFamiliesAsParent
+      type: bool
+    - name: hasNoChildrenFact
+      type: bool
+    - name: hasNoCoupleRelationshipsFact
+      type: bool
+    - name: hasSiblings
+      type: bool
+    - name: hasSpouseOrChildren
+      type: bool
+    - name: id
+      type: string
+    - name: lifespan
+      type: string
+    - name: living
+      type: bool
+    - name: memoryCount
+      type: integer
+    - name: name
+      type: string
+    - name: nameConclusion
+      type: object
+    - name: noteCount
+      type: integer
+    - name: portraitUrl
+      type: string
+      format: url
+    - name: principlePerson
+      type: bool
+    - name: readOnly
+      type: bool
+    - name: size
+      type: string
+    - name: skeleton
+      type: bool
+    - name: sourceCount
+      type: integer
+    - name: spouses
+      type: array
+    - name: suggestions
+      type: object
+    - name: treeType
+      type: string
+    - name: visibleToAll
+      type: bool
+    - name: visibleToAllWhenUsingFamilySearchApps
+      type: bool
+  ParentIds:
+    fields:
+    - name: parent1Id
+      type: string
+    - name: parent2Id
+      type: string
+  PedigreeCouple:
+    fields:
+    - name: coupleId
+      type: string
+    - name: coupleIdFromChildPerspective
+      type: string
+    - name: dismissedSuggestions
+      type: ref:DismissedSuggestions
+    - name: event
+      type: ref:Event
+    - name: hasChildren
+      type: bool
+    - name: id
+      type: string
+    - name: parent1
+      type: ref:Person
+    - name: parent1ParentIds
+      type: ref:ParentIds
+    - name: parent2
+      type: ref:Person
+    - name: parent2ParentIds
+      type: ref:ParentIds
+    - name: preferred
+      type: bool
+  IdentSession:
+    fields:
+    - name: assuranceData
+      type: ref:AssuranceData
+    - name: createdTime
+      type: string
+    - name: developerKey
+      type: string
+    - name: ipAddress
+      type: string
+    - name: lastUsed
+      type: string
+      format: date-time
+    - name: sessionId
+      type: string
+    - name: sessionValues
+      type: ref:SessionValues
+    - name: userId
+      type: string
+    - name: userName
+      type: string
+  TreeSession:
+    fields:
+    - name: treeId
+      type: string
+  CurrentUser:
+    fields:
+    - name: birthDate
+      type: string
+    - name: contactName
+      type: string
+    - name: country
+      type: string
+    - name: displayName
+      type: string
+    - name: familyName
+      type: string
+    - name: gender
+      type: string
+    - name: givenName
+      type: string
+    - name: helperAccessPin
+      type: string
+    - name: id
+      type: string
+    - name: links
+      type: ref:Links
+    - name: personId
+      type: string
+    - name: preferredLanguage
+      type: string
+    - name: treeUserId
+      type: string
+  Links:
+    fields:
+    - name: artifacts
+      type: object
+    - name: person
+      type: object
+    - name: self
+      type: object
+  Status:
+    fields:
+    - name: followable
+      type: bool
+    - name: following
+      type: bool
+    - name: personId
+      type: string
+    - name: watcherId
+      type: string
+  Score:
+    fields:
+    - name: currentCalculationDurationMillis
+      type: integer
+      omit_empty: true
+    - name: isValid
+      type: bool
+    - name: personScores
+      type: ref:PersonScores
+      omit_empty: true
+    - name: visibility
+      type: string
+  PersonScores:
+    fields:
+    - name: coherenceScore
+      type: ref:CoherenceScore
+    - name: completenessScore
+      type: ref:CompletenessScore
+    - name: conclusionScores
+      type: '[]ref:ConclusionScore'
+    - name: consistencyScore
+      type: ref:ConsistencyScore
+    - name: dismissedIssues
+      type: array
+    - name: issues
+      type: '[]ref:Issue'
+    - name: lang
+      type: string
+    - name: overallDisplayScore
+      type: number
+    - name: overallRawScore
+      type: number
+    - name: pid
+      type: string
+    - name: segment
+      type: string
+    - name: sourceClusters
+      type: ref:SourceClusters
+    - name: verifiabilityScore
+      type: ref:VerifiabilityScore
+    - name: visibility
+      type: string
+  Event:
+    fields:
+    - name: details
+      type: object
+    - name: multiValued
+      type: bool
+    - name: type
+      type: string
+  DismissedSuggestions:
+    fields:
+    - name: empty
+      type: bool
+  Contributor:
+    fields:
+    - name: date
+      type: string
+    - name: dateMs
+      type: integer
+    - name: id
+      type: string
+    - name: name
+      type: string
+    - name: timestamp
+      type: string
+      format: date-time
+  Issue:
+    fields:
+    - name: conclusionFormalDate
+      type: string
+    - name: conclusionId
+      type: string
+      format: uuid
+    - name: conclusionOriginalDate
+      type: string
+    - name: conclusionType
+      type: string
+    - name: dismissible
+      type: bool
+    - name: id
+      type: string
+    - name: issueType
+      type: string
+    - name: penalty
+      type: number
+    - name: scoreType
+      type: string
+    - name: sourceFormalDate
+      type: string
+    - name: sourceFsRecordType
+      type: string
+      format: url
+    - name: sourceOriginalDate
+      type: string
+    - name: sourceTitle
+      type: string
+    - name: sourceUri
+      type: string
+      format: url
+    - name: type
+      type: string
+  SourceClusters:
+    fields:
+    - name: conflicts
+      type: array
+    - name: sourceClusters
+      type: array
+  Details:
+    fields:
+    - name: detailsType
+      type: string
+    - name: fullText
+      type: string
+    - name: nameForms
+      type: array
+    - name: nameType
+      type: string
+    - name: preferredName
+      type: bool
+    - name: sourceCount
+      type: integer
+    - name: style
+      type: string
+  DetailOtherConclusion:
+    fields:
+    - name: contributor
+      type: ref:Contributor
+    - name: details
+      type: ref:Details
+    - name: id
+      type: string
+      format: uuid
+    - name: multiValued
+      type: bool
+    - name: type
+      type: string
+  AssuranceData:
+    fields:
+    - name: level
+      type: string
+    - name: protocol
+      type: string
+    - name: provider
+      type: string
+  SessionValues:
+    fields:
+    - name: restrictedValues
+      type: object
+    - name: transientValues
+      type: ref:TransientValues
+  TransientValues:
+    fields:
+    - name: PltApiSubjectToRussiaDataLocalization
+      type: string
+    - name: PltApiUserTreeSetChecked
+      type: string
+  CoherenceScore:
+    fields:
+    - name: denominator
+      type: integer
+    - name: displayNumerator
+      type: number
+    - name: displayScore
+      type: number
+    - name: rawNumerator
+      type: number
+    - name: rawScore
+      type: number
+  CompletenessScore:
+    fields:
+    - name: denominator
+      type: integer
+    - name: displayNumerator
+      type: integer
+    - name: displayScore
+      type: integer
+    - name: rawNumerator
+      type: integer
+    - name: rawScore
+      type: integer
+  ConclusionScore:
+    fields:
+    - name: affectingIssueIds
+      type: array
+    - name: coherenceScore
+      type: object
+    - name: combinedDisplayScore
+      type: integer
+    - name: combinedRawScore
+      type: integer
+    - name: completenessScore
+      type: object
+    - name: conclusionId
+      type: string
+      format: uuid
+    - name: conclusionType
+      type: string
+    - name: consistencyScore
+      type: object
+    - name: verifiabilityScore
+      type: object
+  ConsistencyScore:
+    fields:
+    - name: denominator
+      type: integer
+    - name: displayNumerator
+      type: integer
+    - name: displayScore
+      type: number
+    - name: rawNumerator
+      type: integer
+    - name: rawScore
+      type: number
+  VerifiabilityScore:
+    fields:
+    - name: denominator
+      type: integer
+    - name: displayNumerator
+      type: integer
+    - name: displayScore
+      type: number
+    - name: rawNumerator
+      type: integer
+    - name: rawScore
+      type: number
+  Pedigree:
+    fields:
+    - name: ancestors
+      type: array
+      description: 'Generation-indexed ancestor couples: ancestors[generation][index]'
+    - name: children
+      type: array
+      description: Child couples below the anchor
+  PersonDetails:
+    fields:
+    - name: id
+      type: string
+    - name: name
+      type: string
+    - name: gender
+      type: string
+    - name: lifespan
+      type: string
+    - name: fullLifespan
+      type: string
+    - name: ageAtDeath
+      type: integer
+    - name: living
+      type: bool
+    - name: skeleton
+      type: bool
+    - name: deleted
+      type: bool
+    - name: readOnly
+      type: bool
+    - name: sourceCount
+      type: integer
+    - name: memoryCount
+      type: integer
+    - name: noteCount
+      type: integer
+    - name: discussionCount
+      type: integer
+    - name: collaborateCount
+      type: integer
+    - name: portraitUrl
+      type: string
+    - name: treeType
+      type: string
+    - name: birth
+      type: object
+    - name: death
+      type: object
+    - name: christening
+      type: object
+    - name: burial
+      type: object
+    - name: nameConclusion
+      type: object
+    - name: genderConclusion
+      type: object
+    - name: lifeSketch
+      type: object
+    - name: parents
+      type: array
+    - name: spouses
+      type: array
+    - name: otherConclusions
+      type: array
+    - name: hasSpouseOrChildren
+      type: bool
+    - name: hasMultipleFamiliesAsChild
+      type: bool
+    - name: hasMultipleFamiliesAsParent
+      type: bool
+    - name: visibleToAll
+      type: bool
+    - name: principlePerson
+      type: bool
+    - name: descendant
+      type: bool
+    - name: size
+      type: string

@@ -1,0 +1,8 @@
+familyhistory-kit
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+cli/ contains familysearch-pp-cli, generated with CLI Printing Press
+(https://github.com/mvanhorn/cli-printing-press); see cli/NOTICE.
+
+FamilySearch is a trademark of Intellectual Reserve, Inc. This project is not
+affiliated with or endorsed by FamilySearch.

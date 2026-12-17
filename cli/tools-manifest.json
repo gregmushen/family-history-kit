@@ -1,0 +1,168 @@
+{
+  "api_name": "familysearch",
+  "base_url": "https://www.familysearch.org",
+  "description": "Export your entire FamilySearch tree into a local database you can actually query — no developer key, no password, and it survives being interrupted.",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "bearer_token",
+    "header": "Authorization",
+    "env_vars": [
+      "FAMILYSEARCH_TOKEN"
+    ],
+    "env_var_specs": [
+      {
+        "name": "FAMILYSEARCH_TOKEN",
+        "kind": "per_call",
+        "required": true,
+        "sensitive": true,
+        "inferred": true
+      }
+    ]
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "pedigree_get",
+      "description": "Read one pedigree slice anchored at a couple. Returns generation-indexed ancestors plus children; each node carries parent1ParentIds/parent2ParentIds pointing at the next generation up, which is what makes a deep recursive walk possible. Required: coupleId. Optional: numGenerations, childCoupleId, treeId (plus 6 more).",
+      "method": "GET",
+      "path": "/service/tree/tree-data/r9/portrait-pedigree/{coupleId}",
+      "params": [
+        {
+          "name": "coupleId",
+          "type": "string",
+          "location": "path",
+          "description": "Couple anchor in {personId}_{spouseId} form, e.g. ABCD-123_ABCD-456",
+          "required": true
+        },
+        {
+          "name": "numGenerations",
+          "type": "int",
+          "location": "query",
+          "description": "Ancestor generations to return per call. The web UI uses 3; higher values reduce the number of walk requests if the API accepts them."
+        },
+        {
+          "name": "childCoupleId",
+          "type": "string",
+          "location": "query",
+          "description": "Couple ID of the child the anchor was reached through; disambiguates multiple families"
+        },
+        {
+          "name": "treeId",
+          "type": "string",
+          "location": "query",
+          "description": "Tree identifier. PRIVATE selects the signed-in user's private tree."
+        },
+        {
+          "name": "includePhotos",
+          "type": "boolean",
+          "location": "query",
+          "description": "Include portrait URLs for each person"
+        },
+        {
+          "name": "includeFullHasSiblings",
+          "type": "boolean",
+          "location": "query",
+          "description": "Populate hasSiblings on every person"
+        },
+        {
+          "name": "includeRecordHints",
+          "type": "boolean",
+          "location": "query",
+          "description": "Include FamilySearch record hints inline"
+        },
+        {
+          "name": "includeSpouseAncestry",
+          "type": "boolean",
+          "location": "query",
+          "description": "Include the spouse's ancestral line as well as the anchor's"
+        },
+        {
+          "name": "includeTempleRollupStatus",
+          "type": "boolean",
+          "location": "query",
+          "description": "Include temple ordinance rollup status"
+        },
+        {
+          "name": "goldenHintsEx",
+          "type": "boolean",
+          "location": "query",
+          "description": "Include high-confidence ('golden') record hints"
+        }
+      ]
+    },
+    {
+      "name": "person_details",
+      "description": "Read a full person record: vitals, parents, spouses, conclusions, and evidence counts. Required: personId. Returns the PersonDetails.",
+      "method": "GET",
+      "path": "/service/tree/tree-data/v8/person/{personId}/details",
+      "params": [
+        {
+          "name": "personId",
+          "type": "string",
+          "location": "path",
+          "description": "FamilySearch person ID, e.g. ABCD-456",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "person_quality",
+      "description": "Read data-quality scores (completeness, consistency, verifiability) for a person. Required: personId. Returns the Score.",
+      "method": "GET",
+      "path": "/service/tree/tree-data/quality/person/{personId}/scores",
+      "params": [
+        {
+          "name": "personId",
+          "type": "string",
+          "location": "path",
+          "description": "FamilySearch person ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "person_watch",
+      "description": "Read whether the signed-in user is watching/following a person. Required: personId. Returns the Status.",
+      "method": "GET",
+      "path": "/service/tree/tree-data/watch/{personId}/status",
+      "params": [
+        {
+          "name": "personId",
+          "type": "string",
+          "location": "path",
+          "description": "FamilySearch person ID",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "session_current",
+      "description": "Read the current session: session id, developer key, and assurance level. Returns the IdentSession.",
+      "method": "GET",
+      "path": "/service/ident/session/sessions/CURRENT",
+      "params": []
+    },
+    {
+      "name": "session_tree",
+      "description": "Read the current tree session for the signed-in user. Optional: treeId. Returns the TreeSession.",
+      "method": "GET",
+      "path": "/service/tree/tree-data/user/CURRENT/tree/session",
+      "params": [
+        {
+          "name": "treeId",
+          "type": "string",
+          "location": "query",
+          "description": "Tree identifier, e.g. PRIVATE"
+        }
+      ]
+    },
+    {
+      "name": "users_current",
+      "description": "Read the authenticated user, including the personId that anchors their tree. Returns array of CurrentUser.",
+      "method": "GET",
+      "path": "/platform/users/current",
+      "params": []
+    }
+  ]
+}

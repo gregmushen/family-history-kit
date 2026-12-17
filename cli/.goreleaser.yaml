@@ -1,0 +1,51 @@
+version: 2
+project_name: familysearch-pp-cli
+changelog:
+  disable: true
+builds:
+  - id: familysearch-pp-cli
+    main: ./cmd/familysearch-pp-cli
+    binary: familysearch-pp-cli
+    env:
+      - CGO_ENABLED=0
+    ldflags:
+      - -s -w -X familysearch-pp-cli/internal/cli.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+  - id: familysearch-pp-mcp
+    main: ./cmd/familysearch-pp-mcp
+    binary: familysearch-pp-mcp
+    env:
+      - CGO_ENABLED=0
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+checksum:
+  name_template: checksums.txt
+brews:
+  - name: familysearch-pp-cli
+    repository:
+      owner: gregmushen
+      name: homebrew-tap
+    homepage: "https://github.com/gregmushen/familysearch-pp-cli"
+    description: "Export your entire FamilySearch tree into a local database you can actually query — no developer key, no password, and it survives being interrupted."
+    install: |
+      bin.install "familysearch-pp-cli"
+      bin.install "familysearch-pp-mcp"

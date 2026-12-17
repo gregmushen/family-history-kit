@@ -1,0 +1,11 @@
+bin/
+__pycache__/
+*.pyc
+.DS_Store
+# Never commit a family's data into the kit.
+*.db
+*.db-shm
+*.db-wal
+sample/
+.tools/
+.claude/settings.local.json

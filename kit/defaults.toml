@@ -1,0 +1,318 @@
+# Defaults for every project. A project's family.toml overrides any key here.
+# Tables merge key by key; lists ([[...]] arrays and plain lists) replace the
+# default list outright, so to change one region you restate them all.
+#
+# The defaults assume the family settled in the United States, because that is
+# where most FamilySearch trees end up. A family that settled somewhere else
+# replaces [home], [[regions]] and [[places]] -- see docs/configuration.md.
+
+[site]
+title = "A Family History"
+subtitle = "A family record"
+wordmark = "Family"
+description = "A family history drawn from the FamilySearch tree."
+compiled = ""            # a year, e.g. "2027"; blank uses the current year
+asset_version = "1"      # bump to bust browser caches after a CSS/JS change
+url = ""                 # the deployed address, used by `fhk verify-deploy`
+
+[tree]
+database = "data/data.db"   # relative to the project folder
+root = ""                   # a person ID; blank = the person at generation 0
+max_generation = 14         # charts that walk generations stop here
+reliable_generation = 12    # past this, ages and dates are mostly other trees
+
+[home]
+# Where the family settled. A place is "home" when any comma-separated part of
+# it matches one of these (case-insensitive).
+name = "America"
+places = ["United States", "United States of America", "USA",
+          "Colonial America", "British Colonial America", "New Netherland",
+          "Plymouth Colony", "Massachusetts Bay Colony", "New France",
+          "Spanish Florida"]
+# A bounding box for coordinates: [lat_min, lat_max, lon_min, lon_max].
+bbox = [15.0, 72.0, -170.0, -50.0]
+# Deaths "at home" before this year are place-standardiser artifacts (a death
+# in Massachusetts in 1602 is a guess about an English parish), not arrivals.
+earliest_year = 1607
+# An immigrant must be born after this, or the "crossing" is a legend.
+immigrant_born_after = 1500
+
+# Where people came from. Rules are tried in order and the first match wins,
+# so a specific rule (Ulster) must come before the general one (Ireland).
+#   match    = any comma-separated part of the place equals one of these
+#   contains = the place contains one of these anywhere (case-insensitive)
+#   within   = optional: only apply if some part of the place is one of these
+[[origins]]
+name = "Ulster"
+match = ["Northern Ireland", "Ulster", "Antrim", "Down", "Armagh", "Londonderry",
+         "Derry", "Fermanagh", "Tyrone", "Donegal", "Monaghan", "Cavan"]
+within = ["Ireland", "Northern Ireland", "United Kingdom"]
+
+[[origins]]
+name = "Ireland"
+match = ["Ireland", "Éire", "Eire"]
+
+[[origins]]
+name = "Scotland"
+match = ["Scotland"]
+
+[[origins]]
+name = "Wales"
+match = ["Wales", "Cymru"]
+
+[[origins]]
+name = "England"
+match = ["England", "United Kingdom", "Great Britain", "Guernsey", "Jersey", "Isle of Man"]
+
+[[origins]]
+name = "Germany"
+match = ["Germany", "Deutschland", "Prussia", "Preußen", "Bavaria", "Bayern",
+         "Baden", "Württemberg", "Wurttemberg", "Hesse", "Hessen", "Saxony",
+         "Sachsen", "Palatinate", "Pfalz", "Rhineland", "Mecklenburg",
+         "Holy Roman Empire", "Hanover", "Hannover", "Westphalia"]
+contains = ["pfalz", "palatin", "hesse", "waldeck"]
+
+[[origins]]
+name = "Netherlands"
+match = ["Netherlands", "Nederland", "Holland", "Dutch Republic", "Zeeland",
+         "Utrecht", "Gelderland", "Friesland"]
+
+[[origins]]
+name = "Belgium"
+match = ["Belgium", "België", "Belgique", "Flanders", "Wallonia"]
+
+[[origins]]
+name = "France"
+match = ["France", "Normandie", "Normandy", "Alsace", "Lorraine"]
+
+[[origins]]
+name = "Switzerland"
+match = ["Switzerland", "Schweiz", "Suisse"]
+
+[[origins]]
+name = "Scandinavia"
+match = ["Sweden", "Sverige", "Norway", "Norge", "Denmark", "Danmark",
+         "Finland", "Suomi", "Iceland"]
+
+[[origins]]
+name = "Italy"
+match = ["Italy", "Italia", "Sicily", "Sicilia", "Kingdom of the Two Sicilies"]
+
+[[origins]]
+name = "Central & Eastern Europe"
+match = ["Poland", "Polska", "Austria", "Österreich", "Hungary", "Austria-Hungary",
+         "Bohemia", "Czech Republic", "Czechia", "Slovakia", "Russia",
+         "Russian Empire", "Ukraine", "Lithuania", "Latvia", "Galicia", "Romania",
+         "Croatia", "Slovenia", "Serbia"]
+
+[[origins]]
+name = "Southern Europe"
+match = ["Spain", "España", "Portugal", "Greece", "Malta"]
+
+[[origins]]
+name = "Canada"
+match = ["Canada", "Quebec", "Québec", "Ontario", "Nova Scotia", "New Brunswick",
+         "British North America", "Newfoundland"]
+
+[[origins]]
+name = "Mexico & Latin America"
+match = ["Mexico", "México", "Cuba", "Puerto Rico", "Guatemala", "El Salvador",
+         "Honduras", "Nicaragua", "Colombia", "Dominican Republic", "Brazil",
+         "Argentina", "Chile", "Peru"]
+
+[[origins]]
+name = "Caribbean"
+match = ["Jamaica", "Barbados", "Bermuda", "Antigua", "Haiti", "Trinidad and Tobago", "Bahamas"]
+
+[[origins]]
+name = "Asia"
+match = ["China", "Japan", "Korea", "Philippines", "India", "Vietnam"]
+
+# Origins merged into one band for the DNA-share figures. A group lists
+# origin names from above; anything not listed keeps its own name.
+[origin_groups]
+"British Isles" = ["England", "Wales", "Scotland"]
+"Ireland & Ulster" = ["Ireland", "Ulster"]
+
+# Crossings: the waves of migration the site is organised around. Leave this
+# list empty and `fhk build` derives one crossing per origin group from the
+# data, dated from the immigrants themselves. Write them by hand once you know
+# the story, e.g.:
+#
+#   [[crossings]]
+#   num = "I"
+#   name = "The Great Migration"
+#   start = 1620
+#   end = 1640
+#   origins = ["England", "Wales", "Scotland"]
+#   # born_from = 1800   # optional: anyone born from this year joins this crossing
+#
+# Every immigrant must land in exactly one crossing; the build refuses to write
+# a page whose crossings do not sum to the immigrant total.
+crossings = []
+
+# Regions of the home country, for the "where each generation died" figures.
+# A place matches the first rule whose name appears as one of its parts,
+# reading from the end of the place (country, then state, then county), so
+# "Washington, Washington, Pennsylvania" is Pennsylvania and not Washington.
+[[regions]]
+name = "New England"
+places = ["Massachusetts", "Plymouth Colony", "Massachusetts Bay Colony",
+          "Connecticut", "New Haven Colony", "Saybrook Colony", "Rhode Island", "New Hampshire", "Vermont", "Maine"]
+
+[[regions]]
+name = "Mid-Atlantic"
+places = ["New York", "New Jersey", "Pennsylvania", "Delaware", "Maryland",
+          "New Netherland", "District of Columbia"]
+
+[[regions]]
+name = "South"
+places = ["Virginia", "West Virginia", "North Carolina", "South Carolina", "Carolina", "Georgia",
+          "Florida", "Alabama", "Mississippi", "Louisiana", "Tennessee", "Kentucky",
+          "Arkansas", "Texas", "Oklahoma"]
+
+[[regions]]
+name = "Midwest"
+places = ["Ohio", "Indiana", "Illinois", "Michigan", "Wisconsin", "Minnesota",
+          "Iowa", "Missouri", "Kansas", "Nebraska", "South Dakota", "North Dakota"]
+
+[[regions]]
+name = "West"
+places = ["Colorado", "Wyoming", "Montana", "Idaho", "Utah", "Nevada", "Arizona",
+          "New Mexico", "California", "Oregon", "Washington", "Alaska", "Hawaii"]
+
+# Finer-grained places: the rows of the occupancy grid, the nodes of the flow
+# map and the landing places in the origin figure. Same matching as regions.
+# Order is the order of the grid's rows, roughly east to west.
+[[places]]
+name = "Massachusetts"
+match = ["Massachusetts", "Plymouth Colony", "Massachusetts Bay Colony"]
+[[places]]
+name = "Connecticut"
+match = ["Connecticut", "New Haven Colony", "Saybrook Colony"]
+[[places]]
+name = "Rhode Island"
+match = ["Rhode Island"]
+[[places]]
+name = "New Hampshire"
+match = ["New Hampshire"]
+[[places]]
+name = "Maine"
+match = ["Maine"]
+[[places]]
+name = "Vermont"
+match = ["Vermont"]
+[[places]]
+name = "New York"
+match = ["New York", "New Netherland"]
+[[places]]
+name = "New Jersey"
+match = ["New Jersey"]
+[[places]]
+name = "Pennsylvania"
+match = ["Pennsylvania"]
+[[places]]
+name = "Maryland & Delaware"
+match = ["Maryland", "Delaware", "District of Columbia"]
+[[places]]
+name = "Virginia"
+match = ["Virginia", "West Virginia"]
+[[places]]
+name = "The Carolinas"
+match = ["North Carolina", "South Carolina", "Carolina"]
+[[places]]
+name = "Deep South"
+match = ["Georgia", "Florida", "Alabama", "Mississippi", "Louisiana"]
+[[places]]
+name = "Kentucky & Tennessee"
+match = ["Kentucky", "Tennessee"]
+[[places]]
+name = "Ohio"
+match = ["Ohio"]
+[[places]]
+name = "Indiana & Illinois"
+match = ["Indiana", "Illinois"]
+[[places]]
+name = "Michigan & Wisconsin"
+match = ["Michigan", "Wisconsin", "Minnesota"]
+[[places]]
+name = "Iowa & Missouri"
+match = ["Iowa", "Missouri"]
+[[places]]
+name = "The Plains"
+match = ["Kansas", "Nebraska", "South Dakota", "North Dakota", "Oklahoma", "Texas", "Arkansas"]
+[[places]]
+name = "Mountain West"
+match = ["Colorado", "Wyoming", "Montana", "Idaho", "Utah", "Nevada", "Arizona", "New Mexico"]
+[[places]]
+name = "Pacific Northwest"
+match = ["Oregon", "Washington", "Alaska"]
+[[places]]
+name = "California"
+match = ["California", "Hawaii"]
+
+# Rules drawn across the time charts. kind = "point" for a moment, "band" for
+# a span ending at `end`. Add the events your family actually lived through:
+# a war it fought in, a famine it left, a town it founded.
+[[events]]
+year = 1775
+end = 1783
+label = "the Revolution"
+kind = "band"
+
+[[events]]
+year = 1861
+end = 1865
+label = "the Civil War"
+kind = "band"
+
+[[events]]
+year = 1917
+end = 1918
+label = "the First World War"
+kind = "band"
+
+[[events]]
+year = 1941
+end = 1945
+label = "the Second World War"
+kind = "band"
+
+# Probable origins for lines that stop at home before reaching an immigrant.
+# These are inference, not evidence; the coverage figure labels them that way.
+# Each rule may test birth/death place parts, a latest birth year and surnames.
+#
+#   [[gap_rules]]
+#   origin = "British Isles"
+#   label = "colonial New England"
+#   places = ["Massachusetts", "Connecticut", "Rhode Island", "New Hampshire", "Maine", "Vermont"]
+#   born_before = 1800
+gap_rules = []
+
+[lineages]
+# Names the page uses that the tree spells differently, or that more than one
+# ancestor answers to. "Name as written on the page" = "FamilySearch person ID".
+# Without an alias an ambiguous name is reported by `fhk build` and not linked.
+aliases = {}
+# Record "names" that are really places or title fragments and must never be
+# linked. A regular expression, matched against the tree's name field.
+junk = '^(Mr|Mrs|Miss|Lady|Sir)\.?\s*$'
+
+[ruled_out]
+# Optional plates for the "faces" section of ruled-out.html:
+#   [[ruled_out.face_plates]]
+#   file = "portrait.jpg"       # in site/assets/img/
+#   alt = "Engraved bust of a man in a periwig."
+#   caption = "Circulated as John Doe, d. 1653."
+face_plates = []
+
+[checks]
+# Words or patterns (regular expressions, case-insensitive) the site must not
+# contain: a house style, e.g. ["colour", "centre\\b"] for American spelling.
+forbidden = []
+# Names of living relatives to block even if they are not in the database.
+# Never commit this list publicly; it can also live in data/living.txt.
+extra_living = []
+# Living names that are also the exact name of an ancestor the page is meant to
+# name. The check skips these, so read every mention of them yourself.
+allow = []

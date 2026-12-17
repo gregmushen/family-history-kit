@@ -1,0 +1,39 @@
+{
+  "manifest_version": "0.3",
+  "name": "familysearch-pp-mcp",
+  "display_name": "FamilySearch",
+  "version": "0.1.0",
+  "description": "Export your entire FamilySearch tree into a local database you can actually query — no developer key, no password, and it survives being interrupted.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/familysearch-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/familysearch-pp-mcp",
+      "args": [],
+      "env": {
+        "FAMILYSEARCH_TOKEN": "${user_config.familysearch_token}"
+      }
+    }
+  },
+  "user_config": {
+    "familysearch_token": {
+      "type": "string",
+      "title": "FAMILYSEARCH_TOKEN",
+      "description": "Sets FAMILYSEARCH_TOKEN for the FamilySearch MCP server.",
+      "sensitive": true,
+      "required": true
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}

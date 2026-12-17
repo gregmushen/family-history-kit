@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# fhk — familyhistory-kit.
+#
+#   fhk fs <args>      the FamilySearch CLI, with its data kept in the project's data/
+#   fhk <command>      everything else (init, build, check, ...); see `fhk --help`
+#
+# Put this folder on your PATH, or symlink this file into it:
+#   ln -s "$PWD/fhk" /usr/local/bin/fhk
+set -euo pipefail
+
+KIT="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || echo "${BASH_SOURCE[0]}")")" && pwd)"
+PY="${FHK_PYTHON:-}"
+if [ -z "$PY" ]; then
+  for c in python3.13 python3.12 python3.11 python3.10 python3; do
+    if command -v "$c" >/dev/null 2>&1 && "$c" -c 'import sys; sys.exit(sys.version_info < (3, 9))' 2>/dev/null; then
+      PY="$c"; break
+    fi
+  done
+  [ -n "$PY" ] || { echo "fhk: needs Python 3.9 or newer; run: bash ./install.sh (in the kit folder)" >&2; exit 1; }
+fi
+
+find_project() {
+  if [ -n "${FHK_PROJECT:-}" ]; then echo "$FHK_PROJECT"; return; fi
+  local d="$PWD"
+  while [ "$d" != "/" ]; do
+    [ -f "$d/family.toml" ] && { echo "$d"; return; }
+    d="$(dirname "$d")"
+  done
+  return 1
+}
+
+if [ "${1:-}" = "fs" ]; then
+  shift
+  BIN="$KIT/bin/familysearch-pp-cli"
+  if [ ! -x "$BIN" ] || [ -n "$(find "$KIT/cli" -name '*.go' -newer "$BIN" -print -quit 2>/dev/null)" ]; then
+    GO="$(command -v go || true)"
+    [ -z "$GO" ] && [ -x "$KIT/.tools/go/bin/go" ] && GO="$KIT/.tools/go/bin/go"
+    [ -n "$GO" ] || { echo "fhk: the FamilySearch exporter is not built yet; run: bash ./install.sh (in the kit folder)" >&2; exit 1; }
+    echo "fhk: building the FamilySearch exporter (first run, or after an update)…" >&2
+    (cd "$KIT/cli" && GOTOOLCHAIN="${GOTOOLCHAIN:-auto}" "$GO" build -o "$BIN" ./cmd/familysearch-pp-cli) >&2
+  fi
+  PROJECT="$(find_project)" || { echo "fhk: run this inside a project folder (one with family.toml)" >&2; exit 1; }
+  mkdir -p "$PROJECT/data"
+  # Database, credentials and cookies live in the project's data/ folder, so
+  # every family is separate and nothing touches ~/.local/share.
+  export FAMILYSEARCH_DATA_DIR="$PROJECT/data"
+  export FAMILYSEARCH_STATE_DIR="$PROJECT/data/state"
+  # A FAMILYSEARCH_TOKEN left in the shell (say, from ~/.zshrc) would beat the
+  # token saved with `fhk fs auth set-token`, and an expired one gives a 401
+  # that looks like a bad copy-paste. The project's own token wins; set
+  # FHK_USE_ENV_TOKEN=1 to use the environment's instead.
+  if [ -n "${FAMILYSEARCH_TOKEN:-}" ] && [ -f "$PROJECT/data/credentials.toml" ] && [ -z "${FHK_USE_ENV_TOKEN:-}" ]; then
+    unset FAMILYSEARCH_TOKEN
+    echo "fhk: ignoring FAMILYSEARCH_TOKEN from the environment; using this project's saved token" >&2
+  fi
+  exec "$BIN" "$@"
+fi
+
+PYTHONPATH="$KIT${PYTHONPATH:+:$PYTHONPATH}" exec "$PY" -m kit "$@"
