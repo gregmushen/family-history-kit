@@ -13,10 +13,16 @@ import sqlite3
 import sys
 
 SCHEMA = """
+-- The exporter's own layout (cli/internal/store/familysearch_migrations.go),
+-- plus the place columns hydrate adds, so `fhk fs` commands work on the sample.
 CREATE TABLE fs_persons (pid TEXT PRIMARY KEY, name TEXT, gender TEXT, lifespan TEXT,
   living INTEGER DEFAULT 0, skeleton INTEGER DEFAULT 0, deleted INTEGER DEFAULT 0,
-  source_count INTEGER DEFAULT 0, memory_count INTEGER DEFAULT 0, generation INTEGER,
-  portrait_url TEXT, birth_date TEXT, birth_place TEXT, birth_lat REAL, birth_lon REAL,
+  read_only INTEGER DEFAULT 0, source_count INTEGER DEFAULT 0, memory_count INTEGER DEFAULT 0,
+  note_count INTEGER DEFAULT 0, discussion_count INTEGER DEFAULT 0,
+  collaborate_count INTEGER DEFAULT 0, has_record_hints INTEGER DEFAULT 0,
+  portrait_url TEXT, tree_type TEXT, generation INTEGER, first_seen TEXT, last_seen TEXT,
+  data TEXT,
+  birth_date TEXT, birth_place TEXT, birth_lat REAL, birth_lon REAL,
   death_date TEXT, death_place TEXT, death_lat REAL, death_lon REAL);
 CREATE TABLE fs_couples (couple_id TEXT PRIMARY KEY, parent1_pid TEXT, parent2_pid TEXT,
   generation INTEGER, first_seen TEXT);

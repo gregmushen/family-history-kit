@@ -132,6 +132,14 @@ how to copy the sign-in from the browser's developer tools instead; then run
 Then read **[docs/GUIDE.md](docs/GUIDE.md)** for the full walkthrough, and
 **[prompts/README.md](prompts/README.md)** to start finding the stories.
 
+## Testing
+
+`make check` (or `bash tests/e2e.sh`) runs the whole kit end to end on an
+invented family: installing into a temporary home folder, every command,
+the site, the living-person checks and the exporter, without touching your
+own setup. `--live` adds signing in with your browser and a small real
+download from FamilySearch; `--full` adds installing on a machine without Go.
+
 ## Updating and uninstalling
 
 - **Update the kit:** `git pull` in the kit folder (or download the new ZIP over

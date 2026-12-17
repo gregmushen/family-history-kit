@@ -1,5 +1,5 @@
 # Convenience targets for working on the kit itself.
-.PHONY: install test cli cli-test sample clean
+.PHONY: install test check check-live cli cli-test sample clean
 
 install:         ## put fhk on your PATH and build the exporter
 	bash ./install.sh
@@ -7,6 +7,12 @@ install:         ## put fhk on your PATH and build the exporter
 
 test:            ## run the end-to-end tests on the fictional sample tree
 	python3 -m unittest discover tests -v
+
+check:           ## the full end-to-end test (sandboxed; no FamilySearch account needed)
+	bash tests/e2e.sh
+
+check-live:      ## the same, plus signing in and a small real sync (you must be signed in in your browser)
+	bash tests/e2e.sh --live
 
 cli:             ## build the FamilySearch exporter into bin/
 	cd cli && GOTOOLCHAIN=auto go build -o ../bin/familysearch-pp-cli ./cmd/familysearch-pp-cli
