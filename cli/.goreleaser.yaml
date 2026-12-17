@@ -39,13 +39,3 @@ archives:
         formats: [zip]
 checksum:
   name_template: checksums.txt
-brews:
-  - name: familysearch-pp-cli
-    repository:
-      owner: gregmushen
-      name: homebrew-tap
-    homepage: "https://github.com/gregmushen/familysearch-pp-cli"
-    description: "Export your entire FamilySearch tree into a local database you can actually query — no developer key, no password, and it survives being interrupted."
-    install: |
-      bin.install "familysearch-pp-cli"
-      bin.install "familysearch-pp-mcp"

@@ -1,6 +1,6 @@
 # 00 · Setup
 
-> You are helping me set up a family history project with familyhistory-kit.
+> You are helping me set up a family history project with Family History Kit.
 > The project folder is `{{PROJECT FOLDER}}` (create it with `fhk init` if it does
 > not exist; the title is "{{TITLE}}").
 >

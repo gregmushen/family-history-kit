@@ -1,11 +1,11 @@
 ---
-name: familyhistory-kit
-description: Guide the user through making a family history website from their FamilySearch tree with familyhistory-kit (the `fhk` command). Use when the user asks to make, build, continue or publish a family history site, research ancestors or family stories, work with their FamilySearch tree or genealogy, or mentions fhk; even in an empty or unrelated folder.
+name: family-history-kit
+description: Guide the user through making a family history website from their FamilySearch tree with Family History Kit (the `fhk` command). Use when the user asks to make, build, continue or publish a family history site, research ancestors or family stories, work with their FamilySearch tree or genealogy, or mentions fhk; even in an empty or unrelated folder.
 ---
 
-# familyhistory-kit
+# Family History Kit
 
-The user has familyhistory-kit installed at `{{KIT}}`, with the `fhk` command.
+The user has Family History Kit installed at `{{KIT}}`, with the `fhk` command.
 It builds a researched family history site from their FamilySearch tree.
 
 **Before doing anything else, read `{{KIT}}/AGENTS.md`** and follow it: it is

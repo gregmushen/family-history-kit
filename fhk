@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# fhk — familyhistory-kit.
+# fhk — Family History Kit.
 #
 #   fhk fs <args>      the FamilySearch CLI, with its data kept in the project's data/
 #   fhk <command>      everything else (init, build, check, ...); see `fhk --help`

@@ -69,7 +69,7 @@ __pycache__/
 
 AGENTS_MD = """# {title} · guide for AI agents
 
-A family history site built with familyhistory-kit. The kit is at
+A family history site built with Family History Kit. The kit is at
 `{kit}`; its `AGENTS.md` is the full playbook. Read it first.
 
 **Start every session with `fhk status`**, do the step on its `next:` line,
@@ -125,7 +125,7 @@ CLAUDE_MD = """@AGENTS.md
 
 README = """# {title}
 
-A family history site. Built with familyhistory-kit.
+A family history site. Built with Family History Kit.
 
     fhk build    # regenerate the data-driven parts of the site
     fhk check    # before publishing

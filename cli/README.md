@@ -6,117 +6,26 @@ FamilySearch has no built-in GEDCOM export, and the tools that fill that gap eit
 
 Learn more at [FamilySearch](https://www.familysearch.org).
 
-Created by [@gregmushen](https://github.com/gregmushen) (Greg Mushen).
+**Part of [Family History Kit](../README.md).** In the kit you never run this
+binary directly: `bash ./install.sh` builds it, and `fhk fs <command>` runs it
+with its data kept in your project's `data/` folder. The commands below are the
+same, with `fhk fs` in place of `familysearch-pp-cli`.
+
+Originally generated with [CLI Printing Press](https://github.com/mvanhorn/cli-printing-press)
+by [@gregmushen](https://github.com/gregmushen).
 
 ## Install
 
-The recommended path installs both the `familysearch-pp-cli` binary and the `pp-familysearch` agent skill (Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, and other agents supported by the upstream [`skills`](https://github.com/vercel-labs/skills) CLI) in one shot:
+From the root of Family History Kit: `bash ./install.sh`. To build only this
+exporter, with Go installed:
 
 ```bash
-npx -y @mvanhorn/printing-press-library install familysearch
+cd cli && go build -o familysearch-pp-cli ./cmd/familysearch-pp-cli
 ```
-
-For CLI only (no skill):
-
-```bash
-npx -y @mvanhorn/printing-press-library install familysearch --cli-only
-```
-
-For skill only — installs the skill into the same agents as the default command above, but skips the CLI binary (use this to update or reinstall just the skill):
-
-```bash
-npx -y @mvanhorn/printing-press-library install familysearch --skill-only
-```
-
-To constrain the skill install to one or more specific agents (repeatable — agent names match the [`skills`](https://github.com/vercel-labs/skills) CLI):
-
-```bash
-npx -y @mvanhorn/printing-press-library install familysearch --agent claude-code
-npx -y @mvanhorn/printing-press-library install familysearch --agent claude-code --agent codex
-```
-
-### Without Node
-
-The generated install path is category-agnostic until this CLI is published. If `npx` is not available before publish, install Node or use the category-specific Go fallback from the public-library entry after publish.
-
-### Pre-built binary
-
-Download a pre-built binary for your platform from the [latest release](https://github.com/mvanhorn/printing-press-library/releases/tag/familysearch-current). On macOS, clear the Gatekeeper quarantine: `xattr -d com.apple.quarantine <binary>`. On Unix, mark it executable: `chmod +x <binary>`.
-
-<!-- pp-hermes-install-anchor -->
-## Install for Hermes
-
-Install the CLI binary first. The installer writes binaries to a per-user managed bin directory by default: `$HOME/.local/bin` on macOS/Linux and `%LOCALAPPDATA%\Programs\PrintingPress\bin` on Windows.
-
-```bash
-npx -y @mvanhorn/printing-press-library install familysearch --cli-only
-```
-
-Then install the focused Hermes skill.
-
-From the Hermes CLI:
-
-```bash
-hermes skills install mvanhorn/printing-press-library/cli-skills/pp-familysearch --force
-```
-
-Inside a Hermes chat session:
-
-```bash
-/skills install mvanhorn/printing-press-library/cli-skills/pp-familysearch --force
-```
-
-Restart the Hermes session or gateway if the newly installed skill is not visible immediately.
-
-## Install for OpenClaw
-Install both the CLI binary and the focused OpenClaw skill. The installer defaults binaries to a per-user bin directory (`$HOME/.local/bin` on macOS/Linux, `%LOCALAPPDATA%\Programs\PrintingPress\bin` on Windows):
-
-```bash
-npx -y @mvanhorn/printing-press-library install familysearch --agent openclaw
-```
-
-Restart the OpenClaw session or gateway if the newly installed skill is not visible immediately.
-
-## Use with Claude Desktop
-
-This CLI ships an [MCPB](https://github.com/modelcontextprotocol/mcpb) bundle — Claude Desktop's standard format for one-click MCP extension installs (no JSON config required).
-
-To install:
-
-1. Download the `.mcpb` for your platform from the [latest release](https://github.com/mvanhorn/printing-press-library/releases/tag/familysearch-current).
-2. Double-click the `.mcpb` file. Claude Desktop opens and walks you through the install.
-3. Fill in `FAMILYSEARCH_TOKEN` when Claude Desktop prompts you.
-
-Requires Claude Desktop 1.0.0 or later. Pre-built bundles ship for macOS Apple Silicon (`darwin-arm64`) and Windows (`amd64`, `arm64`); for other platforms, use the manual config below.
-
-<details>
-<summary>Manual JSON config (advanced)</summary>
-
-If you can't use the MCPB bundle (older Claude Desktop, unsupported platform), install the MCP binary and configure it manually.
-
-
-Install the MCP binary from this CLI's published public-library entry or pre-built release.
-
-Add to your Claude Desktop config (`~/Library/Application Support/Claude/claude_desktop_config.json`):
-
-```json
-{
-  "mcpServers": {
-    "familysearch": {
-      "command": "familysearch-pp-mcp",
-      "env": {
-        "FAMILYSEARCH_TOKEN": "<your-key>"
-      }
-    }
-  }
-}
-```
-
-</details>
 
 ## Authentication
 
-FamilySearch does not issue production API keys to individuals, so this CLI does not use the developer API. It authenticates with the same bearer token the FamilySearch web app uses. Grab it from Chrome DevTools (Network tab, any /platform/ or /service/tree/ request, Request Headers, `Authorization: Bearer ...`) and export it as `FAMILYSEARCH_TOKEN`. Note the token is an opaque `p0-` string, not a JWT. Tokens are short-lived; long walks checkpoint their progress, so when a run stops with a 401 just refresh the token and re-run the same command to resume.
+FamilySearch does not issue production API keys to individuals, so this CLI does not use the developer API. It authenticates with the same session token the FamilySearch web app uses (an opaque `p0-` string, not a JWT). In Family History Kit, `fhk login` finds it in your browser's FamilySearch session and saves it for the project. Standalone, copy it from the browser's developer tools (the `fssessionid` cookie, or the `Authorization: Bearer …` header of any `/platform/` request) and save it with `familysearch-pp-cli auth set-token`, or export it as `FAMILYSEARCH_TOKEN` (which takes precedence over a saved token). Tokens are short-lived; long walks checkpoint their progress, so when a run stops with a 401, sign in again and re-run the same command to resume.
 
 ## Quick Start
 

@@ -1,4 +1,4 @@
-# familyhistory-kit
+# Family History Kit
 
 Turn a FamilySearch family tree into a researched, illustrated family history
 website: one long page of stories about the people, with figures drawn from the
@@ -46,7 +46,7 @@ with your tree in it. Nothing else: the installer fetches what is missing.
 (Applications → Utilities → Terminal):
 
 ```bash
-git clone https://github.com/gregmushen/familyhistory-kit.git ~/familyhistory-kit && cd ~/familyhistory-kit && bash ./install.sh
+git clone https://github.com/gregmushen/family-history-kit.git ~/family-history-kit && cd ~/family-history-kit && bash ./install.sh
 ```
 
 (If your Mac offers to install developer tools when you run `git`, click
@@ -55,7 +55,7 @@ Install, then paste the line again.) Then skip to step 5 below.
 **Step by step:**
 
 1. **Get the kit.** On
-   [github.com/gregmushen/familyhistory-kit](https://github.com/gregmushen/familyhistory-kit),
+   [github.com/gregmushen/family-history-kit](https://github.com/gregmushen/family-history-kit),
    click the green **Code** button, then **Download ZIP**, and unzip it.
 2. **Put it somewhere permanent**, such as your home folder or Documents. The
    `fhk` command points at this folder, so if you move or delete it later, run
@@ -139,8 +139,8 @@ Then read **[docs/GUIDE.md](docs/GUIDE.md)** for the full walkthrough, and
   folders and are not touched; `fhk build` in a project picks up the new
   figures.
 - **Uninstall:** delete the kit folder, `~/.local/bin/fhk` and
-  `~/.claude/skills/familyhistory-kit`, and the line
-  marked `# familyhistory-kit: fhk` in your shell profile (`~/.zshrc` on a
+  `~/.claude/skills/family-history-kit`, and the line
+  marked `# family-history-kit: fhk` in your shell profile (`~/.zshrc` on a
   Mac). Projects are ordinary folders: keep or delete them as you like.
 
 ## Layout

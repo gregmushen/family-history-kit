@@ -1,5 +1,5 @@
 {
-  "$comment": "familyhistory-kit: lets an AI assistant run the kit's safe, local commands and look things up in the main genealogy archives without asking each time. Signing in (fhk login), downloading the tree (fhk sync), editing family.toml and publishing still ask first. data/ holds living relatives' details and the FamilySearch sign-in, so the assistant may not open it directly.",
+  "$comment": "Family History Kit: lets an AI assistant run the kit's safe, local commands and look things up in the main genealogy archives without asking each time. Signing in (fhk login), downloading the tree (fhk sync), editing family.toml and publishing still ask first. data/ holds living relatives' details and the FamilySearch sign-in, so the assistant may not open it directly.",
   "permissions": {
     "allow": [
       "Bash(fhk status)",

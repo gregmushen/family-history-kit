@@ -16,18 +16,12 @@ metadata:
 
 ## Prerequisites: Install the CLI
 
-This skill drives the `familysearch-pp-cli` binary. **You must verify the CLI is installed before invoking any command from this skill.** If it is missing, install it first:
-
-1. Install via the Printing Press installer. It defaults binaries to `$HOME/.local/bin` on macOS/Linux and `%LOCALAPPDATA%\Programs\PrintingPress\bin` on Windows:
-   ```bash
-   npx -y @mvanhorn/printing-press-library install familysearch --cli-only
-   ```
-2. Verify: `familysearch-pp-cli --version`
-3. Ensure the reported install directory is on `$PATH` for the agent/runtime that will invoke this skill.
-
-If the `npx` install fails before this CLI has a public-library category, install Node or use the category-specific Go fallback after publish.
-
-If `--version` reports "command not found" after install, the runtime cannot see the binary directory on `$PATH`. Do not proceed with skill commands until verification succeeds.
+This skill drives the `familysearch-pp-cli` binary, which ships inside
+Family History Kit. Install the kit (`bash ./install.sh` at its root), then use
+`fhk fs <command>` from inside a kit project, or build the binary alone with
+`cd cli && go build -o familysearch-pp-cli ./cmd/familysearch-pp-cli`. Verify
+with `familysearch-pp-cli --version` (or `fhk fs version`) before running any
+command from this skill.
 
 FamilySearch has no built-in GEDCOM export, and the tools that fill that gap either want your password or a developer key the program does not grant to individuals. This CLI authenticates by importing the session cookie already sitting in your Chrome, then walks your ancestry to its furthest edge with `tree export --deep`, checkpointing as it goes. Because everything lands in SQLite rather than a one-shot dump, you also get `frontier` for your brick walls, `evidence` for where the tree stops being trustworthy, and `diff` for what other people changed in the shared tree since last time.
 

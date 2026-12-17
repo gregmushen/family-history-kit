@@ -1,5 +1,5 @@
 {
-  "$comment": "familyhistory-kit: commands an assistant may run here without asking. install.sh edits your shell profile and downloads Go, so it still asks.",
+  "$comment": "Family History Kit: commands an assistant may run here without asking. install.sh edits your shell profile and downloads Go, so it still asks.",
   "permissions": {
     "allow": [
       "Bash(fhk status)",

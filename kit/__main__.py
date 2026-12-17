@@ -1,4 +1,4 @@
-"""fhk: the familyhistory-kit command line. Run through the `fhk` wrapper at the
+"""fhk: the Family History Kit command line. Run through the `fhk` wrapper at the
 root of the kit, which also handles `fhk fs ...` (the FamilySearch CLI)."""
 import argparse
 import collections
@@ -93,7 +93,7 @@ def cmd_verify_deploy(a):
     local = hashlib.sha256(open(cfg.page, "rb").read()).hexdigest()
     sep = "&" if "?" in url else "?"
     req = urllib.request.Request(f"{url}{sep}b={int(time.time())}", headers={"Cache-Control": "no-cache",
-                                                                             "User-Agent": "familyhistory-kit"})
+                                                                             "User-Agent": "family-history-kit"})
     live = hashlib.sha256(urllib.request.urlopen(req, timeout=30).read()).hexdigest()
     print(f"  local {local[:16]}  live {live[:16]}  {'MATCH' if live == local else 'DIFFERENT (cache, or not deployed yet)'}")
     return 0 if live == local else 1

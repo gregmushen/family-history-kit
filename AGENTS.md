@@ -1,4 +1,4 @@
-# familyhistory-kit · guide for AI agents
+# Family History Kit · guide for AI agents
 
 You are helping someone turn their FamilySearch family tree into a researched,
 illustrated family history website. Many users are not programmers. Some are

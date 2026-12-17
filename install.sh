@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install familyhistory-kit: run `bash ./install.sh` from the kit folder.
+# Install Family History Kit: run `bash ./install.sh` from the kit folder.
 #
 #   1. checks for Python 3.9+ (built into macOS once the developer tools are installed)
 #   2. puts the `fhk` command on your PATH (a link in ~/.local/bin)
@@ -7,11 +7,11 @@
 #      official Go release from go.dev into this folder (.tools/), checks it
 #      against go.dev's published checksum, and uses it only for this kit
 #
-#   4. adds a small Claude Code skill (~/.claude/skills/familyhistory-kit) so an
+#   4. adds a small Claude Code skill (~/.claude/skills/family-history-kit) so an
 #      assistant started in any folder knows the kit exists
 #
 # Nothing is installed system-wide and nothing needs sudo. To uninstall: delete
-# this folder, ~/.local/bin/fhk and ~/.claude/skills/familyhistory-kit.
+# this folder, ~/.local/bin/fhk and ~/.claude/skills/family-history-kit.
 set -euo pipefail
 
 KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -54,8 +54,8 @@ case ":$PATH:" in
       bash) if [ "$(uname)" = "Darwin" ]; then RC="$HOME/.bash_profile"; else RC="$HOME/.bashrc"; fi ;;
       *) RC="$HOME/.profile" ;;
     esac
-    if ! grep -qs 'familyhistory-kit: fhk' "$RC"; then
-      printf '\n# familyhistory-kit: fhk\nexport PATH="$HOME/.local/bin:$PATH"\n' >> "$RC"
+    if ! grep -qsE '(family-history-kit|familyhistory-kit): fhk' "$RC"; then
+      printf '\n# family-history-kit: fhk\nexport PATH="$HOME/.local/bin:$PATH"\n' >> "$RC"
       say "added $BIN_DIR to your PATH in $RC"
     fi
     NEW_TERMINAL=1
@@ -106,7 +106,10 @@ say "built $KIT/bin/familysearch-pp-cli"
 step "AI assistant"
 # A Claude Code skill loads in every folder, so "help me make my family history
 # site" works wherever the user starts Claude, not only inside the kit.
-SKILL_DIR="$HOME/.claude/skills/familyhistory-kit"
+SKILL_DIR="$HOME/.claude/skills/family-history-kit"
+# An earlier version installed it under another name; keep only one copy.
+OLD_SKILL="$HOME/.claude/skills/familyhistory-kit/SKILL.md"
+if [ -f "$OLD_SKILL" ] && grep -q "fhk" "$OLD_SKILL"; then rm -rf "$(dirname "$OLD_SKILL")"; fi
 mkdir -p "$SKILL_DIR"
 sed "s|{{KIT}}|$KIT|g" "$KIT/kit/template/skill/SKILL.md" > "$SKILL_DIR/SKILL.md"
 say "Claude Code will now recognise family history requests in any folder"
